@@ -1,0 +1,39 @@
+FROM dunglas/frankenphp:1-php8.4-alpine AS base
+
+WORKDIR /app
+
+# Production PHP configuration and PostgreSQL PDO driver.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions pdo_pgsql
+
+# Install Composer dependencies in a separate build stage.
+FROM base AS dependencies
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+RUN apk add --no-cache unzip
+
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --optimize-autoloader
+
+# Final runtime image.
+FROM base AS runtime
+
+COPY --from=dependencies /app/vendor ./vendor
+
+COPY api ./api
+COPY app ./app
+COPY views ./views
+COPY public ./public
+
+COPY Caddyfile /etc/caddy/Caddyfile
+
+EXPOSE 80
+ENV PORT=80
+
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

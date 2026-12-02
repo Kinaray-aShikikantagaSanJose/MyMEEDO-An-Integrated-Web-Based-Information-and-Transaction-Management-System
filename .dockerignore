@@ -1,0 +1,9 @@
+.git
+.vercel
+.env
+.env.*
+!.env.example
+vendor/
+*.sqlite
+*.sqlite3
+*.log

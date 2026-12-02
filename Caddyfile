@@ -1,0 +1,16 @@
+:{$PORT:80} {
+    root * /app/public
+
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    @favicon path /favicon.ico
+    rewrite @favicon /images/image_2026-04-21_054313277-removebg-preview.webp
+
+    php_server
+}

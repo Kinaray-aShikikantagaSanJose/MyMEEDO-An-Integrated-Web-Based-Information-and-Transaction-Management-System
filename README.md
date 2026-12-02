@@ -1,8 +1,8 @@
 # MyMEEDO: An Integrated Web-Based Information and Transaction Management System
 
-A modernized, mobile-responsive **PHP** web application for the **Municipal Economic Enterprise Development Office (MEEDO) — San Jose de Buenavista, Antique**, engineered for serverless deployment on **Vercel (`vercel-php@0.7.4`)** with **Supabase PostgreSQL** and **PHPMailer** email notifications.
+A modernized, mobile-responsive **PHP** web application for the **Municipal Economic Enterprise Development Office (MEEDO) — San Jose de Buenavista, Antique**, packaged with **FrankenPHP + Docker** and deployed through the **Vercel Container Runtime**, using **Supabase PostgreSQL** and **PHPMailer** email notifications.
 
-> **Architecture Constraint:** Strictly **Vercel + Supabase PostgreSQL** only — no Docker, no Render, and no PDF/document upload requirements.
+> **Deployment Architecture:** Vercel Container Runtime + Supabase PostgreSQL. Docker packages the PHP application runtime; PostgreSQL remains a managed Supabase service. No Render service or PDF/document upload requirement.
 
 ---
 
@@ -32,9 +32,12 @@ A modernized, mobile-responsive **PHP** web application for the **Municipal Econ
 ## Directory Structure
 
 ```text
-MyMEEDO-vercel/
+MyMEEDO/
+├── Dockerfile.vercel                    # FrankenPHP/PHP 8.4 container image
+├── Caddyfile                             # HTTP server and PHP front controller
+├── .dockerignore                         # Excludes local secrets and build artifacts
 ├── api/
-│   └── index.php                        # Vercel PHP serverless front controller & router
+│   └── index.php                         # Existing PHP application router
 ├── app/
 │   ├── Auth/
 │   │   ├── AuthService.php              # Registration, login, logout
@@ -57,6 +60,7 @@ MyMEEDO-vercel/
 │       ├── 001_initial_schema.sql       # Tables, constraints, indexes, triggers
 │       └── 002_supabase_rls_policies.sql# Supabase Row Level Security policies
 ├── public/
+│   ├── index.php                          # FrankenPHP document-root entry point
 │   ├── assets/css/app.css
 │   ├── assets/js/app.js
 │   ├── images/
@@ -69,7 +73,7 @@ MyMEEDO-vercel/
 ├── composer.json
 ├── composer.lock
 ├── router.php                           # Local PHP dev server router
-├── vercel.json                          # Vercel PHP 8.3 (vercel-php@0.7.4) config
+├── vercel.json                          # Vercel Container Service entrypoint and route
 ├── .env.example
 └── README.md
 ```
@@ -82,7 +86,7 @@ MyMEEDO-vercel/
 2. Open the **SQL Editor** in your Supabase dashboard.
 3. Run `database/migrations/001_initial_schema.sql` to create all tables, constraints, indexes, and triggers.
 4. Run `database/migrations/002_supabase_rls_policies.sql` to enable Row Level Security policies and revoke `anon` table access.
-5. Go to **Project Settings → Database → Connection string** and copy the **Transaction Pooler (port `6543`)** PostgreSQL URI (recommended for serverless environments like Vercel). Ensure `?sslmode=require` is appended.
+5. Go to **Connect → Session Pooler** and copy the PostgreSQL URI (port `5432`). This PHP application uses native PDO prepared statements and session-level PostgreSQL settings, so use Session Pooler rather than Transaction Pooler (port `6543`). Ensure `?sslmode=require` is appended.
 
 ---
 
@@ -120,23 +124,66 @@ Configure the following environment variables (in `.env` locally or Vercel Envir
 
 ---
 
-## 4. Deploying to Vercel (No Docker, No Render)
+## 4. Deploying to Vercel (FrankenPHP Container Runtime)
 
-1. Push the `MyMEEDO-vercel` folder as a Git repository (GitHub, GitLab, or Bitbucket) or import it via Vercel CLI (`npx vercel`).
-2. In **Vercel Project Settings → General**:
-   - **Framework Preset:** `Other`
-   - **Node.js Version:** `22.x` (required by `vercel-php@0.7.4`)
-   - **Build Command:** *(leave empty)*
-   - **Output Directory:** *(leave empty)*
-3. In **Vercel Project Settings → Environment Variables**, add all variables listed in `.env.example`:
-   - `APP_ENV=production`
-   - `APP_URL=https://your-project.vercel.app`
-   - `APP_KEY=<64-char random hex>`
-   - `DB_CONNECTION=pgsql`
-   - `DATABASE_URL=<Supabase Transaction Pooler URI with ?sslmode=require>`
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`
-4. Deploy! Vercel will automatically:
-   - Install `phpmailer/phpmailer` via `composer.json` / `composer.lock`.
-   - Build `api/index.php` using `vercel-php@0.7.4` (PHP 8.3.x with `pgsql` & `pdo_pgsql` pre-enabled).
-   - Serve static assets from `public/assets`, `public/images`, and `public/images2` directly via Vercel's edge CDN.
-5. After deployment, visit `/api/health` to confirm `php_version`, `database_connected: true`, and `database_driver: "pgsql"`.
+This repository deploys as one Vercel Container Service. The service entrypoint is explicitly declared in `vercel.json`, which avoids the Vercel error `Container service must specify an entrypoint`.
+
+### Required deployment files
+
+- `Dockerfile.vercel` — builds the FrankenPHP image with PHP 8.4 and `pdo_pgsql`.
+- `Caddyfile` — serves `public/` and forwards PHP requests to the front controller.
+- `public/index.php` — forwards requests to the existing `api/index.php` router.
+- `.dockerignore` — keeps local environment files and local artifacts out of the build context.
+- `vercel.json` — declares the `mymeedo` container service and sends all incoming routes to it.
+
+### Vercel project configuration
+
+1. Import this GitHub repository into Vercel.
+2. Set **Root Directory** to `./`.
+3. Set **Application Preset** to **Container**.
+4. Leave Build Command and Output Directory unconfigured. The container image is built from `Dockerfile.vercel`.
+5. Add the environment variables listed below under **Project Settings → Environment Variables**. Select **Production** for the production credentials.
+6. Deploy the project.
+
+The service definition in `vercel.json` uses:
+
+- Root: `./`
+- Runtime: `container`
+- Entrypoint: `Dockerfile.vercel`
+
+The top-level rewrite routes all requests—including PHP routes and static assets—to the FrankenPHP service. Caddy serves assets from `public/`.
+
+### Required production environment variables
+
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `APP_URL` | Your actual Vercel deployment URL |
+| `APP_KEY` | A unique, randomly generated 64-character hexadecimal secret |
+| `SESSION_LIFETIME_MINUTES` | `1440` |
+| `DB_CONNECTION` | `pgsql` |
+| `DATABASE_URL` | Supabase Session Pooler URI using port `5432` and `sslmode=require` |
+| `SMTP_HOST` | `smtp.gmail.com` (or your SMTP provider) |
+| `SMTP_PORT` | `587` for TLS/STARTTLS |
+| `SMTP_ENCRYPTION` | `tls` |
+| `SMTP_USERNAME` | SMTP account username |
+| `SMTP_PASSWORD` | SMTP password or provider-issued app password |
+| `MAIL_FROM_ADDRESS` | Verified sender address |
+| `MAIL_FROM_NAME` | `MyMEEDO San Jose` |
+
+Do not commit a real `.env` file or place database/SMTP secrets in frontend code. For Gmail SMTP, use a Google App Password rather than the normal Google account password. The sender address should match the authenticated Gmail account unless the provider has authorized an alternative sender.
+
+### Runtime details and verification
+
+- FrankenPHP runs PHP 8.4 and Caddy inside the Vercel container.
+- The image installs the `pdo_pgsql` extension and Composer production dependencies.
+- Vercel routes HTTP requests to the container on port `80` by default.
+- Persistent sessions and application records are stored in Supabase PostgreSQL, not the container filesystem.
+- After deployment, visit `/api/health`. A successful response should report `database_connected: true` and `database_driver: "pgsql"`.
+
+The Vercel Container Runtime is currently in beta and uses Vercel's container/Fluid compute pricing model. Review the current plan limits and pricing before production use.
+
+References:
+- [Vercel: Deploy PHP with Docker](https://vercel.com/kb/guide/deploy-php-on-vercel-with-docker)
+- [Vercel: Running Docker on Vercel](https://vercel.com/kb/guide/docker)
+- [Supabase: Connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)
