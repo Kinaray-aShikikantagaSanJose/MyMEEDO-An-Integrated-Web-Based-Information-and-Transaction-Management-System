@@ -43,7 +43,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                             Established to enhance public service delivery, MEEDO oversees the operation and maintenance of
                             key facilities including the Municipal Office Building, Conference Rooms, Atrium Hall, and the
                             Tradetown Dalipe Market. Through <strong>MyMEEDO</strong>, citizens and business owners can submit
-                            service transactions online and receive instant email confirmations.
+                            service transactions online and review their email confirmation status.
                         </p>
                     </div>
 

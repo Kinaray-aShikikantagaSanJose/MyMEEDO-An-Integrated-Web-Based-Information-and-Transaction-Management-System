@@ -56,7 +56,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
                     </div>
                 </a>
 
-                <div class="hidden lg:flex items-center gap-x-7 text-gray-700 font-medium text-base">
+                <div class="hidden xl:flex items-center gap-x-7 text-gray-700 font-medium text-base">
                     <a href="/home" class="<?= $navLinkClass('home') ?>">Home</a>
                     <a href="/about" class="<?= $navLinkClass('about') ?>">About</a>
                     <a href="/services" class="<?= $navLinkClass('services') ?>">Services</a>
@@ -65,7 +65,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
                     <a href="/my-transactions" class="<?= $navLinkClass('transactions') ?>">My Transactions</a>
                 </div>
 
-                <div class="hidden lg:flex items-center gap-3">
+                <div class="hidden xl:flex items-center gap-3">
                     <div class="text-right leading-tight">
                         <div class="text-sm font-semibold text-blue-900 max-w-[160px] truncate"><?= $e((string) ($user['full_name'] ?? '')) ?></div>
                         <div class="text-xs text-gray-500 max-w-[160px] truncate"><?= $e((string) ($user['email'] ?? '')) ?></div>
@@ -84,7 +84,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
                         aria-label="Open navigation menu"
                         aria-controls="mobile-menu"
                         aria-expanded="false"
-                        class="site-menu-toggle lg:hidden">
+                        class="site-menu-toggle xl:hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path data-menu-icon stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
@@ -92,7 +92,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
             </div>
         </div>
 
-        <div id="mobile-menu" aria-hidden="true" class="mobile-menu-panel hidden lg:hidden bg-white border-t border-gray-100 shadow-lg py-6 px-6">
+        <div id="mobile-menu" aria-hidden="true" class="mobile-menu-panel hidden xl:hidden bg-white border-t border-gray-100 shadow-lg py-6 px-6">
             <div class="flex flex-col gap-y-4 text-lg font-medium text-gray-700">
                 <a href="/home" class="<?= $mobileLinkClass('home') ?>">Home</a>
                 <a href="/about" class="<?= $mobileLinkClass('about') ?>">About</a>

@@ -55,7 +55,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                 </div>
                 <div class="trust-strip-item">
                     <p class="trust-strip-title">Email confirmation</p>
-                    <p class="trust-strip-copy">Receive a copy of your request at your registered address</p>
+                    <p class="trust-strip-copy">Check the email delivery status with each saved transaction</p>
                 </div>
                 <div class="trust-strip-item">
                     <p class="trust-strip-title">Transaction tracking</p>
