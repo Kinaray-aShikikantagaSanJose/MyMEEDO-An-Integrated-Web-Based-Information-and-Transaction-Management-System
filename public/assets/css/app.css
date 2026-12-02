@@ -1,0 +1,130 @@
+/* MyMEEDO: Subtle Modernization, Smooth Transitions & Mobile Polish */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Preserve hero parallax on desktop, keep smooth on mobile */
+@media (max-width: 768px) {
+    .hero-bg {
+        background-attachment: scroll !important;
+    }
+}
+
+/* Subtle entrance & scroll reveal animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Preserved service card hover interaction */
+.service-card {
+    transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-10px) scale(1.015);
+    box-shadow: 0 25px 50px -12px rgb(29 78 216 / 0.22);
+    border-color: rgb(191 219 254);
+}
+
+.icon-wrapper {
+    transition: transform 0.4s ease;
+}
+
+.service-card:hover .icon-wrapper {
+    transform: scale(1.12);
+}
+
+/* Interactive buttons */
+.btn-interactive {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-interactive:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px -8px rgb(29 78 216 / 0.4);
+}
+
+.btn-interactive:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-interactive:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Spinner for loading indicators */
+@keyframes mymeedoSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.mymeedo-spinner {
+    display: inline-block;
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 9999px;
+    animation: mymeedoSpin 0.7s linear infinite;
+    vertical-align: middle;
+}
+
+/* Form validation feedback */
+.field-error-border {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
+.stat-number {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1;
+}
+
+.gallery-img {
+    transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+.gallery-img:hover {
+    transform: scale(1.05);
+    filter: brightness(1.08);
+}
+
+.carousel-img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+}
+
+.contact-card {
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.1);
+}

@@ -1,0 +1,277 @@
+/**
+ * MyMEEDO Frontend Interactions:
+ * - Responsive mobile menu toggle
+ * - Subtle scroll-reveal observer
+ * - Client-side & AJAX transaction form submission with loading states
+ * - Contact form AJAX submission
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Mobile Navigation Toggle
+    const mobileBtn = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+    }
+
+    // 2. Subtle Scroll Reveal Animations
+    const revealEls = document.querySelectorAll('.reveal-on-scroll');
+    if (revealEls.length > 0 && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+    } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    // 3. Transaction Forms (AJAX + Validation + Loading Spinner + SweetAlert2 Receipt)
+    const txForms = document.querySelectorAll('form[data-transaction-form]');
+    txForms.forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearFormErrors(form);
+
+            // Client-side validation check
+            if (!validateTransactionFormClient(form)) {
+                return;
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="mymeedo-spinner mr-2"></span> Submitting &amp; Sending Confirmation...';
+            }
+
+            const actionUrl = form.getAttribute('action');
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch(actionUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: formData,
+                });
+
+                const data = await response.json().catch(() => ({
+                    ok: false,
+                    errors: { form: 'Unexpected server response. Please try again.' },
+                }));
+
+                if (!response.ok || !data.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/login';
+                        return;
+                    }
+                    displayFormErrors(form, data.errors || { form: data.message || 'Please check your entries and try again.' });
+                    return;
+                }
+
+                const tx = data.transaction || {};
+                const emailInfo = data.email || {};
+                const emailBadge =
+                    emailInfo.status === 'sent'
+                        ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">✉️ ${escapeHtml(emailInfo.message || 'Confirmation email sent.')}</div>`
+                        : `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">ℹ️ ${escapeHtml(emailInfo.message || 'Transaction saved successfully.')}</div>`;
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: tx.transaction_name || 'Transaction Submitted',
+                        html: `
+                            <p class="text-gray-600 text-sm mb-3">Your request has been saved securely in MyMEEDO.</p>
+                            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-left text-sm">
+                                <div class="text-xs uppercase tracking-wider text-blue-600 font-bold">Reference Number</div>
+                                <div class="text-lg font-extrabold text-blue-900 font-mono mt-0.5">${escapeHtml(tx.reference_number || '')}</div>
+                                <div class="text-xs text-gray-600 mt-1">Submitted: ${escapeHtml(tx.submitted_at_formatted || '')}</div>
+                            </div>
+                            ${emailBadge}
+                        `,
+                        confirmButtonColor: '#1d4ed8',
+                        confirmButtonText: 'View Transaction Receipt',
+                        showCancelButton: true,
+                        cancelButtonText: 'Back to Services',
+                    }).then((res) => {
+                        if (res.isConfirmed && data.redirect) {
+                            window.location.href = data.redirect;
+                        } else {
+                            window.location.href = '/services';
+                        }
+                    });
+                } else if (data.redirect) {
+                    window.location.href = data.redirect;
+                }
+            } catch (err) {
+                displayFormErrors(form, {
+                    form: 'Network error while submitting your request. Please check your connection and try again.',
+                });
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalHtml;
+                }
+            }
+        });
+    });
+
+    // 4. Contact Page AJAX Form
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearFormErrors(contactForm);
+
+            if (!contactForm.checkValidity()) {
+                contactForm.reportValidity();
+                return;
+            }
+
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="mymeedo-spinner mr-2"></span> Sending Message...';
+            }
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: new FormData(contactForm),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.ok) {
+                    displayFormErrors(contactForm, data.errors || { form: 'Unable to send message.' });
+                    return;
+                }
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Message Sent!',
+                        text: data.message || 'Thank you! Your message has been received.',
+                        confirmButtonColor: '#1d4ed8',
+                        confirmButtonText: 'Done',
+                    });
+                }
+                contactForm.reset();
+            } catch (err) {
+                displayFormErrors(contactForm, { form: 'Network error. Please try again.' });
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalHtml;
+                }
+            }
+        });
+    }
+
+    // 5. Auth Forms Loading Indicator
+    document.querySelectorAll('form[data-loading-form]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            if (!form.checkValidity()) return;
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="mymeedo-spinner mr-2"></span> Please wait...';
+            }
+        });
+    });
+});
+
+function validateTransactionFormClient(form) {
+    const errors = {};
+    const requiredFields = form.querySelectorAll('[required]');
+    requiredFields.forEach((field) => {
+        const val = (field.value || '').trim();
+        if (!val) {
+            const label = form.querySelector(`label[for="${field.id}"]`);
+            const name = label ? label.textContent.replace('*', '').trim() : field.name;
+            errors[field.name] = `${name} is required.`;
+        }
+    });
+
+    const startTime = form.querySelector('input[name="start_time"]');
+    const endTime = form.querySelector('input[name="end_time"]');
+    if (startTime && endTime && startTime.value && endTime.value && endTime.value <= startTime.value) {
+        errors['end_time'] = 'End Time must be later than Start Time.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+        displayFormErrors(form, errors);
+        return false;
+    }
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return false;
+    }
+
+    return true;
+}
+
+function clearFormErrors(form) {
+    const summary = form.querySelector('[data-form-error-summary]');
+    if (summary) {
+        summary.classList.add('hidden');
+        summary.innerHTML = '';
+    }
+    form.querySelectorAll('.field-error-border').forEach((el) => el.classList.remove('field-error-border'));
+    form.querySelectorAll('[data-field-error]').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+    });
+}
+
+function displayFormErrors(form, errors) {
+    const summary = form.querySelector('[data-form-error-summary]');
+    const messages = [];
+
+    Object.entries(errors).forEach(([field, msg]) => {
+        messages.push(msg);
+        const input = form.querySelector(`[name="${CSS.escape(field)}"]`);
+        if (input) {
+            input.classList.add('field-error-border');
+        }
+        const fieldErr = form.querySelector(`[data-field-error="${CSS.escape(field)}"]`);
+        if (fieldErr) {
+            fieldErr.textContent = msg;
+            fieldErr.classList.remove('hidden');
+        }
+    });
+
+    if (summary && messages.length > 0) {
+        summary.innerHTML = `
+            <div class="font-semibold mb-1">Please review the following:</div>
+            <ul class="list-disc pl-5 space-y-0.5">${messages.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+        `;
+        summary.classList.remove('hidden');
+        summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}

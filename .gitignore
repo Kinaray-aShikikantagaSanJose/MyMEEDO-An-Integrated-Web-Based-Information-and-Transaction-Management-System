@@ -1,0 +1,21 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Composer Dependencies (installed automatically by Vercel on deploy)
+/vendor/
+
+# Local test artifacts
+*.sqlite
+*.sqlite3
+*.log
+
+# Vercel CLI local metadata
+/.vercel
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
