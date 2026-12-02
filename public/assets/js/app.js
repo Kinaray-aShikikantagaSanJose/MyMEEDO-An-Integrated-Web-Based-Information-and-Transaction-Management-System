@@ -11,30 +11,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileBtn = document.getElementById('mobile-menu-button');
     const mobileMenu = document.getElementById('mobile-menu');
     if (mobileBtn && mobileMenu) {
+        const menuIcon = mobileBtn.querySelector('[data-menu-icon]');
+        const setMenuOpen = (open) => {
+            mobileMenu.classList.toggle('hidden', !open);
+            mobileBtn.setAttribute('aria-expanded', String(open));
+            mobileBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+            mobileMenu.setAttribute('aria-hidden', String(!open));
+            if (menuIcon) {
+                menuIcon.setAttribute('d', open
+                    ? 'M6 6l12 12M18 6L6 18'
+                    : 'M4 6h16M4 12h16M4 18h16');
+            }
+        };
+
         mobileBtn.addEventListener('click', () => {
-            const isHidden = mobileMenu.classList.toggle('hidden');
-            mobileBtn.setAttribute('aria-expanded', String(!isHidden));
+            setMenuOpen(mobileBtn.getAttribute('aria-expanded') !== 'true');
+        });
+
+        mobileMenu.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setMenuOpen(false);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (mobileBtn.getAttribute('aria-expanded') !== 'true') return;
+            if (!mobileMenu.contains(event.target) && !mobileBtn.contains(event.target)) {
+                setMenuOpen(false);
+            }
         });
     }
 
-    // 2. Subtle Scroll Reveal Animations
-    const revealEls = document.querySelectorAll('.reveal-on-scroll');
-    if (revealEls.length > 0 && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
-        );
-        revealEls.forEach((el) => observer.observe(el));
-    } else {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
-    }
+    // 2. Scroll-reveal is intentionally not used: page content stays visible
+    // without depending on IntersectionObserver or scroll position.
 
     // 3. Transaction Forms (AJAX + Validation + Loading Spinner + SweetAlert2 Receipt)
     const txForms = document.querySelectorAll('form[data-transaction-form]');

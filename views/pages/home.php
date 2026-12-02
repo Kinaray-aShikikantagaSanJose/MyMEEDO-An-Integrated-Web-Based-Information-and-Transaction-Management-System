@@ -21,17 +21,15 @@ require dirname(__DIR__) . '/layouts/header.php';
         <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/60 to-black/70"></div>
         <div class="relative max-w-screen-2xl mx-auto px-6 text-center text-white z-10 animate-fade-in-up">
             <div class="max-w-5xl mx-auto">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-sky-200 text-xs sm:text-sm font-semibold mb-6">
-                    <span>Welcome, <?= $e((string) ($user['full_name'] ?? 'Guest')) ?></span>
-                    <span class="opacity-60">•</span>
-                    <span>MyMEEDO Online Portal</span>
-                </div>
+                <p class="text-sm sm:text-base text-sky-100 font-medium mb-6">
+                    Welcome, <?= $e((string) ($user['full_name'] ?? 'Guest')) ?>. MyMEEDO Online Portal
+                </p>
                 <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-none mb-6">
                     Your Gateway to<br>
                     <span class="text-sky-300">Economic Growth</span> in San Jose
                 </h1>
                 <p class="text-lg sm:text-xl md:text-2xl text-white/90 mb-10 max-w-3xl mx-auto">
-                    MyMEEDO: An Integrated Web-Based Information and Transaction Management System — Modern facilities • Prime market spaces • Community empowerment
+                    Access public facilities, market services, and local economic programs through one online portal.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="/services"
@@ -48,24 +46,20 @@ require dirname(__DIR__) . '/layouts/header.php';
         <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent"></div>
     </section>
 
-    <section class="py-10 bg-blue-50 border-b border-blue-100">
+    <section class="py-8 sm:py-9 bg-blue-50/80 border-y border-blue-100">
         <div class="max-w-screen-2xl mx-auto px-6">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center reveal-on-scroll">
-                <div>
-                    <p class="stat-number font-bold text-blue-700">2009</p>
-                    <p class="text-sm text-gray-600 font-medium mt-1">Serving San Jose</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center">
+                <div class="trust-strip-item">
+                    <p class="trust-strip-title">6 online services</p>
+                    <p class="trust-strip-copy">Submit MEEDO service requests from one portal</p>
                 </div>
-                <div>
-                    <p class="stat-number font-bold text-blue-700">500+</p>
-                    <p class="text-sm text-gray-600 font-medium mt-1">Local Vendors</p>
+                <div class="trust-strip-item">
+                    <p class="trust-strip-title">Email confirmation</p>
+                    <p class="trust-strip-copy">Receive a copy of your request at your registered address</p>
                 </div>
-                <div>
-                    <p class="stat-number font-bold text-blue-700">100+</p>
-                    <p class="text-sm text-gray-600 font-medium mt-1">Events Hosted</p>
-                </div>
-                <div>
-                    <p class="stat-number font-bold text-blue-700">Daily</p>
-                    <p class="text-sm text-gray-600 font-medium mt-1">Market Access for All</p>
+                <div class="trust-strip-item">
+                    <p class="trust-strip-title">Transaction tracking</p>
+                    <p class="trust-strip-copy">Review your submitted requests in your account</p>
                 </div>
             </div>
         </div>
@@ -102,7 +96,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-bold text-blue-900 mb-4">Submit Your MEEDO Transactions Online</h2>
                 <p class="text-gray-600 text-base sm:text-lg">
-                    Complete any of our six core services directly online without uploading PDF files. Receive an instant reference number and an email confirmation copy.
+                    Submit any of the six available service requests online, receive a reference number, and check your email for a confirmation copy.
                 </p>
             </div>
 

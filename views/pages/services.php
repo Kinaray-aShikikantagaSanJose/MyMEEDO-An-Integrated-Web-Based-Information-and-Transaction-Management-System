@@ -47,7 +47,7 @@ require dirname(__DIR__) . '/layouts/header.php';
                                 <a href="/services/<?= $e($svc['slug']) ?>" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700">
                                     <?= $e($svc['cta_label']) ?> <span class="transition">→</span>
                                 </a>
-                                <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Online Form</span>
+                                <span class="text-xs font-medium text-gray-500">Online request</span>
                             </div>
                         </div>
                     </div>

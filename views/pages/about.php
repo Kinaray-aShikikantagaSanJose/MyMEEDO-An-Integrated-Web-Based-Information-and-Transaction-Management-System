@@ -89,9 +89,9 @@ require dirname(__DIR__) . '/layouts/header.php';
                     </div>
 
                     <div class="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm">
-                        <h4 class="font-semibold text-blue-900 mb-4">Serving the Community Since</h4>
-                        <p class="text-5xl font-bold text-blue-700">2009</p>
-                        <p class="text-gray-500 mt-2">Dedicated to economic progress in San Jose</p>
+                        <h4 class="font-semibold text-blue-900 mb-2">Online Service Access</h4>
+                        <p class="text-gray-600 leading-relaxed">Use MyMEEDO to submit service requests, receive a reference number, and review your transaction history.</p>
+                        <a href="/services" class="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-blue-700 hover:text-blue-900">Explore services <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
             </div>

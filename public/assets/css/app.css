@@ -1,26 +1,161 @@
-/* MyMEEDO: Subtle Modernization, Smooth Transitions & Mobile Polish */
+/* MyMEEDO UI system — restrained motion, clear hierarchy, accessible controls. */
+
+:root {
+    color-scheme: light;
+    --meedo-ink: #172b4d;
+    --meedo-muted: #596b83;
+    --meedo-blue: #1d4ed8;
+    --meedo-blue-dark: #173f8a;
+    --meedo-line: #e4eaf2;
+    --meedo-surface: #ffffff;
+    --meedo-canvas: #f6f8fc;
+    --meedo-focus: #60a5fa;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 7rem;
 }
 
 body {
+    color: var(--meedo-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
-/* Preserve hero parallax on desktop, keep smooth on mobile */
+img {
+    max-width: 100%;
+}
+
+::selection {
+    color: #12336d;
+    background: #dbeafe;
+}
+
+:focus-visible {
+    outline: 3px solid var(--meedo-focus);
+    outline-offset: 3px;
+}
+
+/* Shared navigation */
+.site-nav {
+    background: rgb(255 255 255 / 96%);
+    border-bottom: 1px solid var(--meedo-line);
+    box-shadow: 0 5px 24px rgb(15 23 42 / 6%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+.site-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #43536b;
+    text-decoration: none;
+    transition: color 180ms ease;
+}
+
+.site-nav-link::after {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--meedo-blue);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 180ms ease;
+}
+
+.site-nav-link:hover,
+.site-nav-link.is-active {
+    color: var(--meedo-blue-dark);
+}
+
+.site-nav-link:hover::after,
+.site-nav-link.is-active::after {
+    transform: scaleX(1);
+}
+
+.site-menu-toggle {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--meedo-line);
+    border-radius: 12px;
+    background: #fff;
+    color: #334155;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.site-menu-toggle:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.mobile-menu-panel {
+    border-top: 1px solid var(--meedo-line);
+    background: #fff;
+    box-shadow: 0 18px 28px rgb(15 23 42 / 8%);
+}
+
+.mobile-nav-link {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0.55rem 0.85rem;
+    border-radius: 12px;
+    color: #43536b;
+    text-decoration: none;
+    transition: color 160ms ease, background-color 160ms ease;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.is-active {
+    background: #eff6ff;
+    color: var(--meedo-blue-dark);
+}
+
+/* Page rhythm and typography */
+h1,
+h2,
+h3,
+h4 {
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+.hero-bg {
+    background-position: center;
+    background-size: cover;
+}
+
 @media (max-width: 768px) {
     .hero-bg {
         background-attachment: scroll !important;
     }
 }
 
-/* Subtle entrance & scroll reveal animations */
+/* Entrances are reserved for initial content, not every scroll section. */
 @keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(18px);
+        transform: translateY(12px);
     }
     to {
         opacity: 1;
@@ -29,102 +164,193 @@ body {
 }
 
 .animate-fade-in-up {
-    animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeInUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+/* Kept as a compatibility class for existing templates. Content is never hidden. */
+.reveal-on-scroll,
 .reveal-on-scroll.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
 }
 
-/* Preserved service card hover interaction */
+/* Service cards are elevated only slightly on hover. */
 .service-card {
-    transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
+    border-color: var(--meedo-line);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .service-card:hover {
-    transform: translateY(-10px) scale(1.015);
-    box-shadow: 0 25px 50px -12px rgb(29 78 216 / 0.22);
-    border-color: rgb(191 219 254);
+    transform: translateY(-4px);
+    border-color: #c9d8f2;
+    box-shadow: 0 16px 34px -24px rgb(23 63 138 / 34%);
 }
 
 .icon-wrapper {
-    transition: transform 0.4s ease;
+    transition: transform 180ms ease;
 }
 
 .service-card:hover .icon-wrapper {
-    transform: scale(1.12);
+    transform: scale(1.035);
 }
 
-/* Interactive buttons */
+.contact-card {
+    box-shadow: 0 12px 34px -28px rgb(15 23 42 / 32%);
+}
+
+/* Buttons provide direct, restrained interaction feedback. */
+button,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+button:active:not(:disabled),
+.btn-interactive:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
 .btn-interactive {
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition: transform 160ms ease, box-shadow 180ms ease, background-color 160ms ease, color 160ms ease;
 }
 
 .btn-interactive:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 25px -8px rgb(29 78 216 / 0.4);
+    box-shadow: 0 9px 22px -14px rgb(29 78 216 / 55%);
 }
 
-.btn-interactive:active:not(:disabled) {
-    transform: translateY(0);
+.btn-interactive:disabled,
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
 }
 
-.btn-interactive:disabled {
-    opacity: 0.7;
+/* Consistent, comfortable form controls and keyboard focus. */
+form label {
+    line-height: 1.4;
+}
+
+form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]),
+form select,
+form textarea {
+    min-height: 44px;
+    border-radius: 12px;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):focus,
+form select:focus,
+form textarea:focus {
+    border-color: #60a5fa;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(96 165 250 / 18%);
+}
+
+form textarea {
+    min-height: 128px;
+    resize: vertical;
+}
+
+form input::placeholder,
+form textarea::placeholder {
+    color: #94a3b8;
+}
+
+form input:disabled,
+form select:disabled,
+form textarea:disabled {
+    background: #f1f5f9;
+    color: #64748b;
     cursor: not-allowed;
 }
 
-/* Spinner for loading indicators */
-@keyframes mymeedoSpin {
-    to {
-        transform: rotate(360deg);
-    }
+.field-error-border {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 12%) !important;
 }
 
 .mymeedo-spinner {
     display: inline-block;
     width: 1.15rem;
     height: 1.15rem;
-    border: 2.5px solid rgba(255, 255, 255, 0.35);
-    border-top-color: #ffffff;
-    border-radius: 9999px;
-    animation: mymeedoSpin 0.7s linear infinite;
+    border: 2.5px solid rgb(255 255 255 / 35%);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: mymeedoSpin 700ms linear infinite;
     vertical-align: middle;
 }
 
-/* Form validation feedback */
-.field-error-border {
-    border-color: #dc2626 !important;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+@keyframes mymeedoSpin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .stat-number {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 1;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    line-height: 1.2;
+}
+
+.trust-strip-item {
+    padding: 0.65rem 1rem;
+}
+
+.trust-strip-title {
+    color: var(--meedo-blue-dark);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+.trust-strip-copy {
+    margin-top: 0.2rem;
+    color: var(--meedo-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
 }
 
 .gallery-img {
-    transition: transform 0.4s ease, filter 0.4s ease;
+    transition: transform 220ms ease, filter 220ms ease;
 }
 
 .gallery-img:hover {
-    transform: scale(1.05);
-    filter: brightness(1.08);
+    transform: scale(1.02);
+    filter: brightness(1.03);
 }
 
 .carousel-img {
-    object-fit: cover;
     width: 100%;
     height: 100%;
+    object-fit: cover;
 }
 
-.contact-card {
-    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.1);
+.site-footer {
+    border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+@media (max-width: 640px) {
+    html {
+        scroll-padding-top: 5.5rem;
+    }
+
+    .trust-strip-item {
+        padding: 0.45rem 0.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

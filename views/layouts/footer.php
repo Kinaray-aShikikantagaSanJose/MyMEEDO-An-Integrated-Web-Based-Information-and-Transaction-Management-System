@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 ?>
-    <footer class="bg-gray-900 text-gray-400 py-10">
+    <footer class="site-footer bg-gray-900 text-gray-400 py-10">
         <div class="max-w-screen-2xl mx-auto px-6">
             <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-center md:text-left">
                 <div class="flex items-center gap-3">

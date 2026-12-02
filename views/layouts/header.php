@@ -18,17 +18,11 @@ $activeNav = $activeNav ?? '';
 $bodyClass = $bodyClass ?? 'bg-white font-sans';
 
 $navLinkClass = static function (string $key) use ($activeNav): string {
-    if ($activeNav === $key) {
-        return 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-1 transition-colors';
-    }
-    return 'hover:text-blue-600 transition-colors';
+    return $activeNav === $key ? 'site-nav-link is-active' : 'site-nav-link';
 };
 
 $mobileLinkClass = static function (string $key) use ($activeNav): string {
-    if ($activeNav === $key) {
-        return 'text-blue-600 font-semibold';
-    }
-    return 'hover:text-blue-600 transition-colors';
+    return $activeNav === $key ? 'mobile-nav-link is-active' : 'mobile-nav-link';
 };
 ?>
 <!DOCTYPE html>
@@ -49,7 +43,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
 </head>
 <body class="<?= $e($bodyClass) ?>">
 
-    <nav class="bg-white/95 backdrop-blur-md border-b border-gray-100 fixed w-full z-50 shadow-sm transition-all">
+    <nav class="site-nav bg-white/95 backdrop-blur-md border-b border-gray-100 fixed w-full z-50 shadow-sm transition-all">
         <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
             <div class="flex items-center justify-between gap-4">
                 <a href="/home" class="flex items-center gap-3 sm:gap-4 group min-w-0">
@@ -79,7 +73,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
                     <form method="POST" action="/logout" class="m-0">
                         <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
                         <button type="submit"
-                                class="px-4 py-2 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-all cursor-pointer">
+                                class="px-4 py-2 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-all cursor-pointer btn-interactive">
                             Sign Out
                         </button>
                     </form>
@@ -87,17 +81,18 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
 
                 <button id="mobile-menu-button"
                         type="button"
-                        aria-label="Toggle navigation menu"
+                        aria-label="Open navigation menu"
+                        aria-controls="mobile-menu"
                         aria-expanded="false"
-                        class="lg:hidden text-gray-600 hover:text-blue-600 transition-colors p-2 rounded-lg">
+                        class="site-menu-toggle lg:hidden">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        <path data-menu-icon stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
             </div>
         </div>
 
-        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-100 shadow-lg py-6 px-6">
+        <div id="mobile-menu" aria-hidden="true" class="mobile-menu-panel hidden lg:hidden bg-white border-t border-gray-100 shadow-lg py-6 px-6">
             <div class="flex flex-col gap-y-4 text-lg font-medium text-gray-700">
                 <a href="/home" class="<?= $mobileLinkClass('home') ?>">Home</a>
                 <a href="/about" class="<?= $mobileLinkClass('about') ?>">About</a>
@@ -114,7 +109,7 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
                     <form method="POST" action="/logout" class="m-0 flex-shrink-0">
                         <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
                         <button type="submit"
-                                class="px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-all">
+                                class="px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-all btn-interactive">
                             Sign Out
                         </button>
                     </form>
