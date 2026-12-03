@@ -163,6 +163,7 @@ foreach ($transactions as $transaction) {
                             <th scope="col">Status</th>
                             <th scope="col">Email notice</th>
                             <th scope="col">Details</th>
+                            <th scope="col">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -200,6 +201,21 @@ foreach ($transactions as $transaction) {
                                        class="transactions-view-link">
                                         View receipt <span aria-hidden="true">→</span>
                                     </a>
+                                </td>
+                                <td data-label="Action">
+                                    <?php if ($status === 'submitted'): ?>
+                                        <form method="POST" action="/my-transactions/<?= rawurlencode((string) $tx['reference_number']) ?>/delete"
+                                              data-swal-confirm data-swal-title="Delete this request?"
+                                              data-swal-text="Only unreviewed submitted requests can be removed. The official record is retained for audit."
+                                              data-swal-confirm-text="Delete request" data-swal-icon="warning">
+                                            <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+                                            <button type="submit" class="transactions-delete-link">
+                                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <span class="transactions-action-note">Managed by MEEDO</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
