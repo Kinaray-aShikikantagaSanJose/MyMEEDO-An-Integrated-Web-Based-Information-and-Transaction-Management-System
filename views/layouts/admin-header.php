@@ -6,6 +6,7 @@ use MyMEEDO\Support\Response;
 
 $e = static fn (?string $value): string => Response::e($value);
 $activeAdminNav = $activeAdminNav ?? 'dashboard';
+$isAdminPortal = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
