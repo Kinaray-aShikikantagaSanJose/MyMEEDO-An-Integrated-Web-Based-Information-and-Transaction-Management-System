@@ -23,7 +23,7 @@ final class TransactionCatalog
                 'icon' => '🏢',
                 'accent_bg' => 'bg-blue-100',
                 'cta_label' => 'Inquire Now',
-                'description' => 'Modern air-conditioned offices and workstations for businesses and government agencies.',
+                'description' => 'Submit a rental inquiry for office spaces and workstations intended for businesses and government agencies.',
                 'table' => 'tx_office_workspace_rentals',
                 'view' => 'transactions/office-rental',
                 'rules' => [
@@ -72,7 +72,7 @@ final class TransactionCatalog
                 'icon' => '🏛️',
                 'accent_bg' => 'bg-sky-100',
                 'cta_label' => 'Book a Room',
-                'description' => 'Fully equipped rooms for seminars, trainings, and official meetings.',
+                'description' => 'Submit a room booking request for seminars, trainings, and official meetings.',
                 'table' => 'tx_conference_room_bookings',
                 'view' => 'transactions/conference-rooms',
                 'rules' => [
@@ -118,7 +118,7 @@ final class TransactionCatalog
                 'icon' => '🎉',
                 'accent_bg' => 'bg-blue-100',
                 'cta_label' => 'Reserve the Hall',
-                'description' => 'Spacious multi-purpose hall for weddings, graduations, trade fairs, and large events.',
+                'description' => 'Submit a reservation request for weddings, graduations, trade fairs, and other events.',
                 'table' => 'tx_atrium_hall_reservations',
                 'view' => 'transactions/atrium-hall',
                 'rules' => [
@@ -178,7 +178,7 @@ final class TransactionCatalog
                 'icon' => '🛍️',
                 'accent_bg' => 'bg-amber-100',
                 'cta_label' => 'Apply for a Stall',
-                'description' => 'Prime stalls for vendors and local entrepreneurs to grow their businesses.',
+                'description' => 'Apply for a market stall or submit a rental, registration, renewal, or transfer request.',
                 'table' => 'tx_tradetown_market_stalls',
                 'view' => 'transactions/trademarket',
                 'rules' => [
@@ -244,7 +244,7 @@ final class TransactionCatalog
                 'icon' => '📋',
                 'accent_bg' => 'bg-blue-100',
                 'cta_label' => 'Get Assistance',
-                'description' => 'Support for new applications, renewals, and amendments of business permits.',
+                'description' => 'Request assistance with a new business permit, annual renewal, amendment, or closure.',
                 'table' => 'tx_business_permit_assistance',
                 'view' => 'transactions/business-permit',
                 'rules' => [
@@ -299,7 +299,7 @@ final class TransactionCatalog
                 'icon' => '📢',
                 'accent_bg' => 'bg-sky-100',
                 'cta_label' => 'Join a Program',
-                'description' => 'Free and subsidized trainings, seminars, and livelihood workshops.',
+                'description' => 'Register interest in livelihood training, entrepreneurship seminars, trade fairs, and job or livelihood fairs.',
                 'table' => 'tx_economic_program_registrations',
                 'view' => 'transactions/economic-programs',
                 'rules' => [
