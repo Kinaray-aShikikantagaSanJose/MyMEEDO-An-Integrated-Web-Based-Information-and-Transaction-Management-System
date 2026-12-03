@@ -469,3 +469,97 @@ h1,h2,h3,h4,h5,h6{font-family:"Manrope","Source Sans 3",system-ui,sans-serif;let
  .contact-form-panel{padding:1.2rem}
  .auth-facts p{grid-template-columns:1fr;gap:.2rem}
 }
+
+
+/* Header alignment: keep all navigation and account controls on the right. */
+.site-nav-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+.site-brand {
+    flex: 0 0 auto;
+    min-width: max-content;
+    text-decoration: none;
+}
+.site-nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    margin-left: auto;
+    min-width: 0;
+}
+.site-nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: clamp(.65rem, 1.35vw, 1.35rem);
+    min-width: 0;
+}
+.site-nav-links .site-nav-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.site-account-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .8rem;
+}
+.site-account-summary {
+    min-width: 0;
+}
+@media (max-width: 1120px) {
+    .site-nav-layout {
+        flex-wrap: wrap;
+        row-gap: .35rem;
+    }
+    .site-nav-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .25rem 1.25rem;
+    }
+    .site-nav-links {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .2rem 1rem;
+    }
+    .site-nav-links .site-nav-link {
+        min-height: 38px;
+    }
+}
+@media (max-width: 640px) {
+    .site-nav-layout {
+        align-items: flex-start;
+        row-gap: .65rem;
+    }
+    .site-brand img {
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+    .site-nav-actions {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: .35rem;
+    }
+    .site-nav-links {
+        gap: .1rem .8rem;
+    }
+    .site-nav-links .site-nav-link {
+        min-height: 34px;
+        font-size: .9rem;
+    }
+    .site-account-controls {
+        gap: .55rem;
+    }
+    .site-account-summary {
+        max-width: 9rem;
+    }
+}
