@@ -22,13 +22,13 @@ final class AdminService
                 (SELECT COUNT(*) FROM users) AS total_users,
                 (SELECT COUNT(*) FROM users WHERE role = 'citizen') AS citizen_users,
                 (SELECT COUNT(*) FROM users WHERE role = 'staff') AS staff_users,
-                (SELECT COUNT(*) FROM transactions) AS total_transactions,
-                (SELECT COUNT(*) FROM transactions WHERE status = 'submitted') AS submitted_transactions,
-                (SELECT COUNT(*) FROM transactions WHERE status = 'under_review') AS under_review_transactions,
-                (SELECT COUNT(*) FROM transactions WHERE status = 'approved') AS approved_transactions,
-                (SELECT COUNT(*) FROM transactions WHERE status = 'completed') AS completed_transactions,
-                (SELECT COUNT(*) FROM transactions WHERE status IN ('cancelled', 'rejected')) AS closed_transactions,
-                (SELECT COUNT(*) FROM transactions WHERE email_status = 'failed') AS failed_email_notifications"
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL) AS total_transactions,
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL AND status = 'submitted') AS submitted_transactions,
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL AND status = 'under_review') AS under_review_transactions,
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL AND status = 'approved') AS approved_transactions,
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL AND status = 'completed') AS completed_transactions,
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL AND status IN ('cancelled', 'rejected')) AS closed_transactions,
+                (SELECT COUNT(*) FROM transactions WHERE deleted_at IS NULL AND email_status = 'failed') AS failed_email_notifications"
         )->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $summary = [];
@@ -52,7 +52,7 @@ final class AdminService
         Database::setRlsUserContext($adminId);
         $pdo = Database::connection();
 
-        $where = [];
+        $where = ['t.deleted_at IS NULL'];
         $params = [];
         if ($status !== '' && in_array($status, self::STATUSES, true)) {
             $where[] = 't.status = :status';
@@ -231,6 +231,26 @@ final class AdminService
             error_log('[MyMEEDO Admin Status Update] ' . $e->getMessage());
             return ['updated' => false];
         }
+    }
+
+    /**
+     * Remove a transaction from the active admin queue without deleting its
+     * submitted details, status history, or email audit records.
+     */
+    public static function deleteTransaction(int $adminId, int $transactionId): bool
+    {
+        if ($transactionId <= 0) {
+            return false;
+        }
+
+        Database::setRlsUserContext($adminId);
+        $stmt = Database::connection()->prepare(
+            'UPDATE transactions
+             SET deleted_at = CURRENT_TIMESTAMP, deleted_by_user_id = :admin
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        $stmt->execute([':admin' => $adminId, ':id' => $transactionId]);
+        return $stmt->rowCount() === 1;
     }
 
     public static function updateUserAccount(
