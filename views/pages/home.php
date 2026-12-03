@@ -5,6 +5,14 @@ declare(strict_types=1);
 use MyMEEDO\Support\Response;
 
 $e = static fn (?string $val): string => Response::e($val);
+$serviceIcons = [
+    'office_workspace_rental' => 'fa-building',
+    'conference_room_booking' => 'fa-people-group',
+    'atrium_hall_reservation' => 'fa-landmark',
+    'tradetown_market_stall' => 'fa-store',
+    'business_permit_assistance' => 'fa-file-signature',
+    'economic_program_registration' => 'fa-chalkboard-user',
+];
 $extraHeadStyles = "
     .hero-bg {
         background-image: url('/images/518357488_1084239693811032_5053833010897814394_n.webp');
@@ -17,33 +25,24 @@ $bodyClass = 'bg-white font-sans';
 require dirname(__DIR__) . '/layouts/header.php';
 ?>
 
-    <section class="hero-bg min-h-screen flex items-center relative pt-24 pb-20">
-        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/60 to-black/70"></div>
-        <div class="relative max-w-screen-2xl mx-auto px-6 text-center text-white z-10 animate-fade-in-up">
-            <div class="max-w-5xl mx-auto">
-                <p class="text-sm sm:text-base text-sky-100 font-medium mb-6">
-                    Welcome, <?= $e((string) ($user['full_name'] ?? 'Guest')) ?>. MyMEEDO Online Portal
-                </p>
-                <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-none mb-6">
-                    Your Gateway to<br>
-                    <span class="text-sky-300">Economic Growth</span> in San Jose
-                </h1>
-                <p class="text-lg sm:text-xl md:text-2xl text-white/90 mb-10 max-w-3xl mx-auto">
-                    Access public facilities, market services, and local economic programs through one online portal.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <a href="/services"
-                       class="px-8 sm:px-10 py-4 sm:py-5 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-base sm:text-lg rounded-2xl transition-all shadow-2xl shadow-blue-900/40 btn-interactive">
-                        Explore Our Services
-                    </a>
-                    <a href="/my-transactions"
-                       class="px-8 sm:px-10 py-4 sm:py-5 border-2 border-white/80 hover:bg-white hover:text-blue-900 text-white font-semibold text-base sm:text-lg rounded-2xl transition-all btn-interactive">
-                        My Transactions (<?= (int) ($recentCount ?? 0) ?>)
-                    </a>
+    <section class="hero-bg home-hero relative">
+        <div class="hero-overlay absolute inset-0"></div>
+        <div class="relative z-10 w-full max-w-screen-2xl mx-auto px-6">
+            <div class="home-hero-layout">
+                <div class="home-hero-copy animate-fade-in-up">
+                    <p class="eyebrow mb-5">Municipal Economic Enterprise Development Office</p>
+                    <h1 class="home-hero-title">Request MEEDO services <span>online</span></h1>
+                    <p class="home-hero-description">Submit facility and venue requests, apply for a Tradetown market stall, or ask for business permit and economic program assistance in San Jose de Buenavista.</p>
+                    <div class="home-hero-actions"><a href="/services">Browse the six services</a><a href="/my-transactions">Track a request</a></div>
                 </div>
+                <aside class="home-quickstart" aria-label="How to use MyMEEDO">
+                    <h2 class="home-quickstart-title">How a request works</h2>
+                    <div class="home-quickstart-step"><i class="fa-solid fa-list-check" aria-hidden="true"></i><div><strong>Choose a service</strong><span>Open the service that matches the request you need to make.</span></div></div>
+                    <div class="home-quickstart-step"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><div><strong>Complete the online form</strong><span>Provide the details requested for that service.</span></div></div>
+                    <div class="home-quickstart-step"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><div><strong>Review your request</strong><span>Use My Transactions to check its status and email-delivery record.</span></div></div>
+                </aside>
             </div>
         </div>
-        <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent"></div>
     </section>
 
     <section class="py-8 sm:py-9 bg-blue-50/80 border-y border-blue-100">
@@ -65,58 +64,36 @@ require dirname(__DIR__) . '/layouts/header.php';
         </div>
     </section>
 
-    <section class="py-20 bg-white">
+    <section class="py-16 sm:py-20 bg-white">
         <div class="max-w-screen-2xl mx-auto px-6">
-            <div class="grid md:grid-cols-3 gap-10 text-center reveal-on-scroll">
-                <div class="group p-6 rounded-3xl hover:bg-blue-50/50 transition-all">
-                    <div class="text-6xl mb-6 text-blue-600 transition-transform duration-300 group-hover:scale-110">🏛️</div>
-                    <h3 class="text-2xl font-semibold text-blue-900 mb-3">Office &amp; Conference Rooms</h3>
-                    <p class="text-gray-600">Professional spaces for meetings, trainings, and government services.</p>
+            <div class="home-what-grid">
+                <div class="home-what-intro">
+                    <p class="eyebrow mb-4">MyMEEDO service directory</p>
+                    <h2 class="section-title mb-5">Start with the service you need</h2>
+                    <p class="section-copy mb-6">The portal brings six MEEDO request types into one place. Select a service to read its requirements and open the matching form.</p>
+                    <a href="/services" class="editorial-link">View all services <span aria-hidden="true">→</span></a>
                 </div>
-                <div class="group p-6 rounded-3xl hover:bg-blue-50/50 transition-all">
-                    <div class="text-6xl mb-6 text-sky-500 transition-transform duration-300 group-hover:scale-110">🛍️</div>
-                    <h3 class="text-2xl font-semibold text-blue-900 mb-3">Tradetown Market</h3>
-                    <p class="text-gray-600">Supporting local vendors and entrepreneurs with prime market spaces.</p>
-                </div>
-                <div class="group p-6 rounded-3xl hover:bg-blue-50/50 transition-all">
-                    <div class="text-6xl mb-6 text-blue-600 transition-transform duration-300 group-hover:scale-110">🎉</div>
-                    <h3 class="text-2xl font-semibold text-blue-900 mb-3">Atrium Hall</h3>
-                    <p class="text-gray-600">Spacious venue for weddings, graduations, and community events.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Integrated 6 Services Quick Access -->
-    <section class="py-20 bg-gray-50 border-t border-gray-100">
-        <div class="max-w-screen-2xl mx-auto px-6">
-            <div class="text-center max-w-3xl mx-auto mb-14 reveal-on-scroll">
-                <span class="inline-block px-4 py-1.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full uppercase tracking-wider mb-3">
-                    Available Online Transactions
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-blue-900 mb-4">Submit Your MEEDO Transactions Online</h2>
-                <p class="text-gray-600 text-base sm:text-lg">
-                    Submit any of the six available service requests online, receive a reference number, and check your email for a confirmation copy.
-                </p>
-            </div>
-
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 reveal-on-scroll">
-                <?php foreach ($catalog as $svc): ?>
-                    <div class="service-card bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm flex flex-col h-full">
-                        <div class="h-44 <?= $e($svc['accent_bg']) ?> flex items-center justify-center text-7xl icon-wrapper">
-                            <?= $svc['icon'] ?>
-                        </div>
-                        <div class="p-7 flex-1 flex flex-col">
-                            <h3 class="text-xl font-semibold text-blue-900 mb-3"><?= $e($svc['name']) ?></h3>
-                            <p class="text-gray-600 text-sm mb-6"><?= $e($svc['description']) ?></p>
-                            <div class="mt-auto">
-                                <a href="/services/<?= $e($svc['slug']) ?>" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-800 transition-colors">
-                                    <?= $e($svc['cta_label']) ?> <span>→</span>
+                <div class="home-service-groups">
+                    <?php
+                    $serviceGroups = [
+                        ['title' => 'Facilities and venue requests', 'description' => 'For workspace rentals, meetings, and events', 'services' => ['office_workspace_rental', 'conference_room_booking', 'atrium_hall_reservation']],
+                        ['title' => 'Market and enterprise support', 'description' => 'For market stall requests, permit assistance, and local programs', 'services' => ['tradetown_market_stall', 'business_permit_assistance', 'economic_program_registration']],
+                    ];
+                    foreach ($serviceGroups as $group):
+                    ?>
+                        <div class="home-service-group"><h3><?= $e($group['title']) ?></h3><p><?= $e($group['description']) ?></p>
+                            <?php foreach ($group['services'] as $serviceCode): ?>
+                                <?php if (!isset($catalog[$serviceCode])) continue; ?>
+                                <?php $svc = $catalog[$serviceCode]; ?>
+                                <a href="/services/<?= $e($svc['slug']) ?>" class="home-service-link">
+                                    <span class="home-service-symbol"><i class="fa-solid <?= $e($serviceIcons[$serviceCode] ?? 'fa-file-lines') ?>" aria-hidden="true"></i></span>
+                                    <span><strong><?= $e($svc['name']) ?></strong><small><?= $e($svc['description']) ?></small></span>
+                                    <span class="service-open-label"><?= $e($svc['cta_label']) ?></span>
                                 </a>
-                            </div>
+                            <?php endforeach; ?>
                         </div>
-                    </div>
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </div>
     </section>
