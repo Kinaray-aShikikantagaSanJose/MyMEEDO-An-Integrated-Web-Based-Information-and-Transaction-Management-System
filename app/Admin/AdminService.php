@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MyMEEDO\Admin;
 
 use MyMEEDO\Config\Database;
+use MyMEEDO\Mail\MailerService;
 use PDO;
 
 final class AdminService
@@ -136,18 +137,23 @@ final class AdminService
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Update the transaction and email the account holder after the DB commit.
+     *
+     * @return array{updated: bool, email?: array{status: string, message: string, recipient: string}}
+     */
     public static function updateTransactionStatus(
         int $adminId,
         int $transactionId,
         string $newStatus,
         string $remarks
-    ): bool {
+    ): array {
         if (!in_array($newStatus, self::STATUSES, true)) {
-            return false;
+            return ['updated' => false];
         }
         $remarks = trim($remarks);
         if (mb_strlen($remarks) > 1000) {
-            return false;
+            return ['updated' => false];
         }
 
         $pdo = Database::connection();
@@ -162,13 +168,13 @@ final class AdminService
             $transaction = $lock->fetch(PDO::FETCH_ASSOC);
             if (!$transaction) {
                 $pdo->rollBack();
-                return false;
+                return ['updated' => false];
             }
 
             $oldStatus = (string) $transaction['status'];
             if ($oldStatus === $newStatus || in_array($oldStatus, ['cancelled', 'completed', 'rejected'], true)) {
                 $pdo->rollBack();
-                return false;
+                return ['updated' => false];
             }
 
             $update = $pdo->prepare('UPDATE transactions SET status = :status WHERE id = :id');
@@ -189,13 +195,33 @@ final class AdminService
             ]);
 
             $pdo->commit();
-            return true;
+
+            // Load the account's current email after committing the status change.
+            $recipientStmt = $pdo->prepare(
+                'SELECT t.reference_number, t.transaction_name, t.applicant_name,
+                        t.applicant_email, u.email AS account_email
+                 FROM transactions t
+                 INNER JOIN users u ON u.id = t.user_id
+                 WHERE t.id = :id'
+            );
+            $recipientStmt->execute([':id' => $transactionId]);
+            $notificationData = $recipientStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            // A mail failure must never roll back a saved status transition.
+            $emailResult = MailerService::sendTransactionStatusUpdate(
+                $transactionId,
+                (int) $transaction['user_id'],
+                $notificationData,
+                $newStatus
+            );
+
+            return ['updated' => true, 'email' => $emailResult];
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             error_log('[MyMEEDO Admin Status Update] ' . $e->getMessage());
-            return false;
+            return ['updated' => false];
         }
     }
 

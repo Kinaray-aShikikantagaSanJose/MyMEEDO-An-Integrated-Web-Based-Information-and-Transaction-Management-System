@@ -264,11 +264,18 @@ if (str_starts_with($path, '/admin')) {
 
         $status = is_string($input['status'] ?? null) ? $input['status'] : '';
         $remarks = is_string($input['remarks'] ?? null) ? $input['remarks'] : '';
-        $updated = AdminService::updateTransactionStatus($adminId, (int) $matches[1], $status, $remarks);
-        Response::setFlash(
-            $updated ? 'success' : 'error',
-            $updated ? 'Transaction status updated and recorded in its history.' : 'The transaction could not be updated. Check its current status and selected value.'
-        );
+        $result = AdminService::updateTransactionStatus($adminId, (int) $matches[1], $status, $remarks);
+        $updated = $result['updated'];
+        $emailResult = $result['email'] ?? null;
+
+        if (!$updated) {
+            Response::setFlash('error', 'The transaction could not be updated. Check its current status and selected value.');
+        } elseif (($emailResult['status'] ?? '') === 'sent') {
+            Response::setFlash('success', 'Transaction status updated. Customer notification sent to ' . $emailResult['recipient'] . '.');
+        } else {
+            $deliveryState = ($emailResult['status'] ?? '') === 'skipped' ? 'skipped because SMTP is not configured' : 'failed';
+            Response::setFlash('error', 'Transaction status updated, but the customer email was ' . $deliveryState . '. Check the SMTP configuration and email notification log.');
+        }
         Response::redirect('/admin/transactions');
     }
 
