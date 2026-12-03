@@ -1407,3 +1407,122 @@ h1,h2,h3,h4,h5,h6{font-family:"Manrope","Source Sans 3",system-ui,sans-serif;let
     .admin-site-nav .site-account-controls { width: auto; }
     .admin-body .admin-main { padding-top: 9rem; }
 }
+
+
+/* Admin header: mirror the citizen header, with only admin work-area links. */
+.admin-site-nav .site-nav-layout {
+    min-height: 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 1.5rem;
+}
+.admin-site-nav .site-brand {
+    flex: 0 0 auto;
+    min-width: max-content;
+}
+.admin-site-nav .site-nav-actions {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: clamp(1rem, 1.8vw, 1.75rem);
+    margin-left: auto;
+}
+.admin-site-nav .site-nav-links.admin-only-links {
+    display: flex;
+    width: auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: clamp(1.25rem, 2vw, 2rem);
+}
+.admin-site-nav .site-nav-links.admin-only-links .site-nav-link {
+    min-height: 44px;
+    flex: 0 0 auto;
+    padding-inline: .1rem;
+    white-space: nowrap;
+    font-size: .92rem;
+    font-weight: 650;
+}
+.admin-site-nav .site-account-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .8rem;
+}
+.admin-site-nav .site-account-summary {
+    min-width: 0;
+    max-width: 10rem;
+}
+.admin-site-nav .site-account-controls form {
+    flex: 0 0 auto;
+}
+.admin-site-nav .site-account-controls button {
+    min-height: 2.7rem;
+    white-space: nowrap;
+    border-radius: .65rem;
+}
+.admin-body .admin-main {
+    padding-top: 8rem;
+}
+@media (max-width: 1120px) {
+    .admin-site-nav .site-nav-layout {
+        flex-wrap: wrap;
+        row-gap: .35rem;
+    }
+    .admin-site-nav .site-nav-actions {
+        width: 100%;
+        flex: 1 1 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .25rem 1.25rem;
+    }
+    .admin-site-nav .site-nav-links.admin-only-links {
+        width: auto;
+        justify-content: flex-end;
+        gap: 1.25rem;
+    }
+    .admin-body .admin-main {
+        padding-top: 8.5rem;
+    }
+}
+@media (max-width: 640px) {
+    .admin-site-nav .site-nav-layout {
+        align-items: flex-start;
+        row-gap: .65rem;
+    }
+    .admin-site-nav .site-brand img {
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+    .admin-site-nav .site-nav-actions {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: .35rem;
+    }
+    .admin-site-nav .site-nav-links.admin-only-links {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+    .admin-site-nav .site-nav-links.admin-only-links .site-nav-link {
+        min-height: 34px;
+        font-size: .88rem;
+    }
+    .admin-site-nav .site-account-controls {
+        gap: .55rem;
+    }
+    .admin-site-nav .site-account-summary {
+        max-width: 9rem;
+    }
+    .admin-body .admin-main {
+        padding-top: 10.5rem;
+    }
+}

@@ -30,7 +30,7 @@ $adminNavLinkClass = static fn (string $key): string => $activeAdminNav === $key
     <nav class="site-nav bg-white/95 backdrop-blur-md border-b border-gray-100 fixed w-full z-50 shadow-sm transition-all admin-site-nav">
         <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
             <div class="site-nav-layout">
-                <a href="/home" class="site-brand flex items-center gap-3 sm:gap-4 group min-w-0">
+                <a href="/admin" class="site-brand flex items-center gap-3 sm:gap-4 group min-w-0">
                     <img src="/images/image_2026-04-21_054313277-removebg-preview.webp"
                          alt="MEEDO San Jose Logo"
                          class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
@@ -41,13 +41,7 @@ $adminNavLinkClass = static fn (string $key): string => $activeAdminNav === $key
                 </a>
 
                 <div class="site-nav-actions">
-                    <div class="site-nav-links" aria-label="Primary navigation">
-                        <a href="/home" class="<?= $adminNavLinkClass('public-home') ?>">Home</a>
-                        <a href="/about" class="<?= $adminNavLinkClass('public-about') ?>">About</a>
-                        <a href="/services" class="<?= $adminNavLinkClass('public-services') ?>">Services</a>
-                        <a href="/gallery" class="<?= $adminNavLinkClass('public-gallery') ?>">Gallery</a>
-                        <a href="/contact" class="<?= $adminNavLinkClass('public-contact') ?>">Contact</a>
-                        <a href="/admin" class="<?= $adminNavLinkClass('dashboard') ?>">Overview</a>
+                    <div class="site-nav-links admin-only-links" aria-label="Administrator navigation">
                         <a href="/admin/transactions" class="<?= $adminNavLinkClass('transactions') ?>">Transactions</a>
                         <a href="/admin/users" class="<?= $adminNavLinkClass('users') ?>">User Accounts</a>
                     </div>
