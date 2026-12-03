@@ -196,24 +196,32 @@ final class AdminService
 
             $pdo->commit();
 
-            // Load the account's current email after committing the status change.
-            $recipientStmt = $pdo->prepare(
-                'SELECT t.reference_number, t.transaction_name, t.applicant_name,
-                        t.applicant_email, u.email AS account_email
-                 FROM transactions t
-                 INNER JOIN users u ON u.id = t.user_id
-                 WHERE t.id = :id'
-            );
-            $recipientStmt->execute([':id' => $transactionId]);
-            $notificationData = $recipientStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            // A committed status must remain successful even if notification lookup or SMTP fails.
+            try {
+                $recipientStmt = $pdo->prepare(
+                    'SELECT t.reference_number, t.transaction_name, t.applicant_name,
+                            t.applicant_email, COALESCE(NULLIF(u.email, \'\'), t.applicant_email) AS account_email
+                     FROM transactions t
+                     INNER JOIN users u ON u.id = t.user_id
+                     WHERE t.id = :id'
+                );
+                $recipientStmt->execute([':id' => $transactionId]);
+                $notificationData = $recipientStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-            // A mail failure must never roll back a saved status transition.
-            $emailResult = MailerService::sendTransactionStatusUpdate(
-                $transactionId,
-                (int) $transaction['user_id'],
-                $notificationData,
-                $newStatus
-            );
+                $emailResult = MailerService::sendTransactionStatusUpdate(
+                    $transactionId,
+                    (int) $transaction['user_id'],
+                    $notificationData,
+                    $newStatus
+                );
+            } catch (\Throwable $notificationError) {
+                error_log('[MyMEEDO Status Notification Lookup] ' . $notificationError->getMessage());
+                $emailResult = [
+                    'status' => 'failed',
+                    'message' => 'The status was saved, but the customer notification could not be prepared or sent.',
+                    'recipient' => '',
+                ];
+            }
 
             return ['updated' => true, 'email' => $emailResult];
         } catch (\Throwable $e) {
