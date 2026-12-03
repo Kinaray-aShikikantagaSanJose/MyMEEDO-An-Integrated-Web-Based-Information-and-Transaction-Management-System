@@ -138,6 +138,16 @@ $activeNavTitle = 'Transaction management';
                             <button class="transactions-filter-button admin-save-button" type="submit" <?= $closed ? 'disabled' : '' ?>>Save status</button>
                             <?php if ($closed): ?><span class="admin-closed-note">This transaction is closed.</span><?php endif; ?>
                         </form>
+                        <form method="POST" action="/admin/transactions/<?= (int) $item['id'] ?>/delete"
+                              class="admin-delete-form" data-swal-confirm
+                              data-swal-title="Remove this transaction?"
+                              data-swal-text="It will disappear from active lists, but the official transaction and audit history will be retained."
+                              data-swal-confirm-text="Remove transaction" data-swal-icon="warning">
+                            <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+                            <button type="submit" class="admin-delete-button">
+                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete transaction
+                            </button>
+                        </form>
                     </article>
                 <?php endforeach; ?>
             </div>
