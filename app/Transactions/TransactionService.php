@@ -242,7 +242,7 @@ final class TransactionService
         $sql = 'SELECT id, reference_number, transaction_code, transaction_name, applicant_name,
                        applicant_email, applicant_contact, status, email_status, submitted_at
                 FROM transactions
-                WHERE user_id = :uid';
+                WHERE user_id = :uid AND deleted_at IS NULL';
         $params = [':uid' => $userId];
 
         if ($filterCode !== null && $filterCode !== '') {
@@ -272,7 +272,7 @@ final class TransactionService
         Database::setRlsUserContext($userId);
 
         $stmt = $pdo->prepare(
-            'SELECT * FROM transactions WHERE reference_number = :ref AND user_id = :uid LIMIT 1'
+            'SELECT * FROM transactions WHERE reference_number = :ref AND user_id = :uid AND deleted_at IS NULL LIMIT 1'
         );
         $stmt->execute([
             ':ref' => trim($referenceNumber),
@@ -305,6 +305,29 @@ final class TransactionService
         $row['email_logs'] = $mailStmt->fetchAll(PDO::FETCH_ASSOC);
 
         return $row;
+    }
+
+    /**
+     * Customers can remove only their own unreviewed requests.
+     * Soft deletion retains the official record and audit trail.
+     */
+    public static function deleteOwnedByReference(int $userId, string $referenceNumber): bool
+    {
+        if ($userId <= 0 || trim($referenceNumber) === '') {
+            return false;
+        }
+
+        Database::setRlsUserContext($userId);
+        $stmt = Database::connection()->prepare(
+            "UPDATE transactions
+             SET deleted_at = CURRENT_TIMESTAMP, deleted_by_user_id = :uid
+             WHERE reference_number = :ref
+               AND user_id = :uid
+               AND status = 'submitted'
+               AND deleted_at IS NULL"
+        );
+        $stmt->execute([':uid' => $userId, ':ref' => trim($referenceNumber)]);
+        return $stmt->rowCount() === 1;
     }
 
     public static function cancelOwned(int $userId, string $referenceNumber): bool
