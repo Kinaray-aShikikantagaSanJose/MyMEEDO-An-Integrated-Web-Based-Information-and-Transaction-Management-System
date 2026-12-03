@@ -22,6 +22,9 @@ $e = static fn (?string $val): string => Response::e($val);
     <link rel="icon" type="image/webp" href="/images/image_2026-04-21_054313277-removebg-preview.webp">
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/app.css">
     <style>
         .auth-hero-bg {
@@ -36,7 +39,7 @@ $e = static fn (?string $val): string => Response::e($val);
     <main class="flex-1 grid lg:grid-cols-12 min-h-screen">
         <!-- Left Brand Panel -->
         <section class="auth-hero-bg lg:col-span-6 relative flex items-center justify-center p-8 sm:p-12 text-white">
-            <div class="absolute inset-0 bg-gradient-to-br from-blue-950/85 via-blue-900/75 to-sky-900/75"></div>
+            <div class="auth-overlay absolute inset-0"></div>
             <div class="relative z-10 max-w-xl w-full animate-fade-in-up">
                 <div class="flex items-center gap-4 mb-8">
                     <img src="/images/image_2026-04-21_054313277-removebg-preview.webp"
@@ -49,21 +52,15 @@ $e = static fn (?string $val): string => Response::e($val);
                 </div>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight mb-5">
-                    An Integrated Web-Based Information and <span class="text-sky-300">Transaction Management System</span>
+                    Submit facility, market, and business service requests online
                 </h1>
                 <p class="text-base sm:text-lg text-sky-100/90 leading-relaxed mb-8">
-                    Access official Municipal Economic Enterprise Development Office (MEEDO) facilities, market stall applications, business permit assistance, and economic programs online — paperless and directly confirmed via email.
+                    Use one account to open service forms, submit the required details, and review your saved requests through My Transactions.
                 </p>
 
-                <div class="grid grid-cols-2 gap-4 text-sm">
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
-                        <div class="text-2xl font-bold text-sky-300">6 Services</div>
-                        <div class="text-white/80 mt-1">Integrated online transactions</div>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
-                        <div class="text-2xl font-bold text-sky-300">100% Digital</div>
-                        <div class="text-white/80 mt-1">No PDF uploads required</div>
-                    </div>
+                <div class="auth-facts">
+                    <p><strong>Six request types</strong><span>Facility rentals, market applications, permit assistance, and economic programs.</span></p>
+                    <p><strong>One transaction history</strong><span>Review submitted requests and their current status.</span></p>
                 </div>
             </div>
         </section>

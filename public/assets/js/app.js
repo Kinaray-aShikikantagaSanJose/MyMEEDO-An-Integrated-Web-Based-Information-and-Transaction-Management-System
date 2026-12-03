@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const submitBtn = form.querySelector('button[type="submit"]');
             const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+            form.setAttribute('aria-busy', 'true');
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<span class="mymeedo-spinner mr-2"></span> Submitting &amp; Sending Confirmation...';
@@ -132,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     form: 'Network error while submitting your request. Please check your connection and try again.',
                 });
             } finally {
+                form.removeAttribute('aria-busy');
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalHtml;
@@ -154,6 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const submitBtn = contactForm.querySelector('button[type="submit"]');
             const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+            contactForm.setAttribute('aria-busy', 'true');
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<span class="mymeedo-spinner mr-2"></span> Sending Message...';
@@ -186,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 displayFormErrors(contactForm, { form: 'Network error. Please try again.' });
             } finally {
+                contactForm.removeAttribute('aria-busy');
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalHtml;
@@ -199,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         form.addEventListener('submit', () => {
             if (!form.checkValidity()) return;
             const btn = form.querySelector('button[type="submit"]');
+            form.setAttribute('aria-busy', 'true');
             if (btn) {
                 btn.disabled = true;
                 btn.innerHTML = '<span class="mymeedo-spinner mr-2"></span> Please wait...';

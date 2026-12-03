@@ -21,6 +21,9 @@ $e = static fn (?string $val): string => Response::e($val);
     <link rel="icon" type="image/webp" href="/images/image_2026-04-21_054313277-removebg-preview.webp">
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/app.css">
     <style>
         .auth-hero-bg {
@@ -35,7 +38,7 @@ $e = static fn (?string $val): string => Response::e($val);
     <main class="flex-1 grid lg:grid-cols-12 min-h-screen">
         <!-- Left Brand Panel -->
         <section class="auth-hero-bg lg:col-span-5 relative flex items-center justify-center p-8 sm:p-12 text-white">
-            <div class="absolute inset-0 bg-gradient-to-br from-blue-950/85 via-blue-900/75 to-sky-900/75"></div>
+            <div class="auth-overlay absolute inset-0"></div>
             <div class="relative z-10 max-w-md w-full animate-fade-in-up">
                 <div class="flex items-center gap-4 mb-6">
                     <img src="/images/image_2026-04-21_054313277-removebg-preview.webp"
@@ -51,7 +54,7 @@ $e = static fn (?string $val): string => Response::e($val);
                     Create Your Official <span class="text-sky-300">MyMEEDO Account</span>
                 </h1>
                 <p class="text-sky-100/90 leading-relaxed text-sm sm:text-base mb-6">
-                    Use an active email address when registering. Every transaction you submit will automatically send a detailed confirmation copy to your registered email.
+                    Use an email address you can access. My Transactions shows your saved requests and the recorded status of their email notifications.
                 </p>
                 <ul class="space-y-2.5 text-sm text-sky-100">
                     <li class="flex items-center gap-2.5"><span class="text-sky-300 font-bold">✓</span> Office &amp; Workspace Rental</li>
