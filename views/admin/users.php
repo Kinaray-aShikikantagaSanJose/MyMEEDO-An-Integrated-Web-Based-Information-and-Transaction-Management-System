@@ -31,7 +31,7 @@ $e = static fn (?string $value): string => Response::e($value);
                     <form method="POST" action="/admin/users/<?= (int) $account['id'] ?>/update" class="admin-user-controls">
                         <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
                         <label><span>Role</span><select name="role"><option value="citizen" <?= $account['role'] === 'citizen' ? 'selected' : '' ?>>Citizen</option><option value="staff" <?= $account['role'] === 'staff' ? 'selected' : '' ?>>Staff</option></select></label>
-                        <label class="admin-active-toggle"><input type="checkbox" name="is_active" value="1" <?= !empty($account['is_active_bool']) ? 'checked' : '' ?>><span>Active account</span></label>
+                        <label class="admin-active-toggle"><input type="checkbox" name="is_active" value="1" <?= !empty($account['is_active']) ? 'checked' : '' ?>><span>Active account</span></label>
                         <button type="submit" class="admin-secondary-button">Save access</button>
                     </form>
                 </article>

@@ -67,6 +67,9 @@ $mobileLinkClass = static function (string $key) use ($activeNav): string {
                     <a href="/gallery" class="<?= $navLinkClass('gallery') ?>">Gallery</a>
                     <a href="/contact" class="<?= $navLinkClass('contact') ?>">Contact</a>
                     <a href="/my-transactions" class="<?= $navLinkClass('transactions') ?>">My Transactions</a>
+                    <?php if (($user['role'] ?? '') === 'admin'): ?>
+                        <a href="/admin" class="<?= $navLinkClass('admin') ?>">Administration</a>
+                    <?php endif; ?>
                 </div>
 
                 <div class="site-account-controls">

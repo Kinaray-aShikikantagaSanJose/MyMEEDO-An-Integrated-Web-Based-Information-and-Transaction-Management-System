@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+use MyMEEDO\Admin\AdminService;
 use MyMEEDO\Auth\AuthService;
 use MyMEEDO\Auth\SessionManager;
 use MyMEEDO\Config\Database;
@@ -90,14 +91,18 @@ $flash = Response::consumeFlash();
 // -----------------------------------------------------------------------------
 if ($path === '/login') {
     if ($user !== null) {
-        Response::redirect('/home');
+        $requested = (string) ($_GET['redirect'] ?? '');
+        if ($requested !== '' && str_starts_with($requested, '/') && !str_starts_with($requested, '//')) {
+            Response::redirect($requested);
+        }
+        Response::redirect(($user['role'] ?? '') === 'admin' ? '/admin' : '/home');
     }
 
     $errors = [];
     $old = [];
-    $redirectTarget = (string) ($_GET['redirect'] ?? $_POST['redirect'] ?? '/home');
-    if (!str_starts_with($redirectTarget, '/') || str_starts_with($redirectTarget, '//')) {
-        $redirectTarget = '/home';
+    $redirectTarget = (string) ($_GET['redirect'] ?? $_POST['redirect'] ?? '');
+    if ($redirectTarget !== '' && (!str_starts_with($redirectTarget, '/') || str_starts_with($redirectTarget, '//'))) {
+        $redirectTarget = '';
     }
 
     if ($method === 'POST') {
@@ -107,11 +112,14 @@ if ($path === '/login') {
         } else {
             $res = AuthService::login($input);
             if ($res['ok']) {
+                $destination = $redirectTarget !== ''
+                    ? $redirectTarget
+                    : (($res['user']['role'] ?? '') === 'admin' ? '/admin' : '/home');
                 if ($wantsJson()) {
-                    Response::json(['ok' => true, 'redirect' => $redirectTarget]);
+                    Response::json(['ok' => true, 'redirect' => $destination]);
                 }
                 Response::setFlash('success', 'Welcome back to MyMEEDO San Jose!');
-                Response::redirect($redirectTarget);
+                Response::redirect($destination);
             }
             $errors = $res['errors'] ?? ['credentials' => 'Login failed.'];
             $old = ['email' => (string) ($input['email'] ?? '')];
@@ -202,6 +210,105 @@ $sharedViewData = [
     'flash' => $flash,
     'catalog' => TransactionCatalog::all(),
 ];
+
+// -----------------------------------------------------------------------------
+// Administrator Portal (restricted to active admin accounts)
+// The user ID is propagated to PostgreSQL so migration 003 RLS policies apply.
+// -----------------------------------------------------------------------------
+if (str_starts_with($path, '/admin')) {
+    if (($user['role'] ?? '') !== 'admin') {
+        Response::view('pages/forbidden', $sharedViewData + [
+            'pageTitle' => 'Access Denied | MyMEEDO',
+        ], 403);
+    }
+
+    $adminId = (int) $user['id'];
+    Database::setRlsUserContext($adminId);
+
+    if (($path === '/admin' || $path === '/admin/dashboard') && $method === 'GET') {
+        $summary = AdminService::dashboardSummary($adminId);
+        $recent = AdminService::listTransactions($adminId, '', '', '', 1, 8);
+        Response::view('admin/dashboard', $sharedViewData + [
+            'pageTitle' => 'Administration Overview | MyMEEDO',
+            'summary' => $summary,
+            'recentTransactions' => $recent['items'],
+            'activeAdminNav' => 'dashboard',
+        ]);
+    }
+
+    if ($path === '/admin/transactions' && $method === 'GET') {
+        $search = substr(trim((string) ($_GET['q'] ?? '')), 0, 150);
+        $requestedStatus = trim((string) ($_GET['status'] ?? ''));
+        $status = in_array($requestedStatus, AdminService::STATUSES, true) ? $requestedStatus : '';
+        $requestedType = trim((string) ($_GET['type'] ?? ''));
+        $type = array_key_exists($requestedType, $sharedViewData['catalog']) ? $requestedType : '';
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+
+        $result = AdminService::listTransactions($adminId, $search, $status, $type, $page, 20);
+        Response::view('admin/transactions', $sharedViewData + [
+            'pageTitle' => 'Transaction Management | MyMEEDO',
+            'result' => $result,
+            'filters' => ['q' => $search, 'status' => $status, 'type' => $type],
+            'statuses' => AdminService::STATUSES,
+            'activeAdminNav' => 'transactions',
+        ]);
+    }
+
+    if (preg_match('#^/admin/transactions/([0-9]+)/status$#', $path, $matches) && $method === 'POST') {
+        $input = $readRequestData();
+        $submittedCsrf = $input['csrf_token'] ?? null;
+        if (!is_string($submittedCsrf) || !SessionManager::verifyCsrf($submittedCsrf)) {
+            Response::setFlash('error', 'Your security token expired. Please refresh and try again.');
+            Response::redirect('/admin/transactions');
+        }
+
+        $status = is_string($input['status'] ?? null) ? $input['status'] : '';
+        $remarks = is_string($input['remarks'] ?? null) ? $input['remarks'] : '';
+        $updated = AdminService::updateTransactionStatus($adminId, (int) $matches[1], $status, $remarks);
+        Response::setFlash(
+            $updated ? 'success' : 'error',
+            $updated ? 'Transaction status updated and recorded in its history.' : 'The transaction could not be updated. Check its current status and selected value.'
+        );
+        Response::redirect('/admin/transactions');
+    }
+
+    if ($path === '/admin/users' && $method === 'GET') {
+        $search = substr(trim((string) ($_GET['q'] ?? '')), 0, 150);
+        $requestedRole = trim((string) ($_GET['role'] ?? ''));
+        $role = in_array($requestedRole, ['citizen', 'staff'], true) ? $requestedRole : '';
+        $accounts = AdminService::listUsers($adminId, $search, $role);
+        Response::view('admin/users', $sharedViewData + [
+            'pageTitle' => 'User Account Management | MyMEEDO',
+            'accounts' => $accounts,
+            'filters' => ['q' => $search, 'role' => $role],
+            'activeAdminNav' => 'users',
+        ]);
+    }
+
+    if (preg_match('#^/admin/users/([0-9]+)/update$#', $path, $matches) && $method === 'POST') {
+        $input = $readRequestData();
+        $submittedCsrf = $input['csrf_token'] ?? null;
+        if (!is_string($submittedCsrf) || !SessionManager::verifyCsrf($submittedCsrf)) {
+            Response::setFlash('error', 'Your security token expired. Please refresh and try again.');
+            Response::redirect('/admin/users');
+        }
+
+        $role = is_string($input['role'] ?? null) ? $input['role'] : '';
+        $isActive = isset($input['is_active']) && (string) $input['is_active'] === '1';
+        $updated = AdminService::updateUserAccount($adminId, (int) $matches[1], $role, $isActive);
+        Response::setFlash(
+            $updated ? 'success' : 'error',
+            $updated ? 'User access settings saved.' : 'The user account could not be updated. Administrator accounts cannot be changed here.'
+        );
+        Response::redirect('/admin/users');
+    }
+
+    Response::view('pages/not-found', $sharedViewData + [
+        'activeNav' => '',
+        'pageTitle' => 'Admin Page Not Found | MyMEEDO',
+        'errorMessage' => 'The administration page you requested does not exist.',
+    ], 404);
+}
 
 // -----------------------------------------------------------------------------
 // Authenticated Portal Pages (Preserving Cabañero_WS101FinalProject Structure)
