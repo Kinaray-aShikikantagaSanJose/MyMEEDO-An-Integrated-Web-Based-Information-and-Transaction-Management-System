@@ -31,7 +31,7 @@ $statusTone = static fn (string $status): string => match ($status) {
 ?>
 <?php require dirname(__DIR__) . '/layouts/admin-header.php'; ?>
 
-<main class="transactions-page portal-admin-page pt-32 sm:pt-36 pb-16">
+<section class="transactions-page portal-admin-page pt-32 sm:pt-36 pb-16">
     <div class="transactions-shell">
         <header class="transactions-heading">
             <div>
@@ -124,6 +124,6 @@ $statusTone = static fn (string $status): string => match ($status) {
 
         <p class="admin-editorial-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Administrative actions are recorded with the transaction history. Completed, cancelled, and rejected transactions are treated as closed in the current workflow.</p>
     </div>
-</main>
+</section>
 
 <?php require dirname(__DIR__) . '/layouts/footer.php'; ?>

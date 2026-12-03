@@ -26,7 +26,7 @@ $activeNavTitle = 'Transaction management';
 ?>
 <?php require dirname(__DIR__) . '/layouts/admin-header.php'; ?>
 
-<main class="transactions-page portal-admin-page pt-32 sm:pt-36 pb-16">
+<section class="transactions-page portal-admin-page pt-32 sm:pt-36 pb-16">
     <div class="transactions-shell">
         <header class="transactions-heading">
             <div>
@@ -151,6 +151,6 @@ $activeNavTitle = 'Transaction management';
             <?php endif; ?>
         <?php endif; ?>
     </div>
-</main>
+</section>
 
 <?php require dirname(__DIR__) . '/layouts/footer.php'; ?>

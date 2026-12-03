@@ -8,7 +8,7 @@ $e = static fn (?string $value): string => Response::e($value);
 ?>
 <?php require dirname(__DIR__) . '/layouts/admin-header.php'; ?>
 
-<main class="transactions-page portal-admin-page pt-32 sm:pt-36 pb-16">
+<section class="transactions-page portal-admin-page pt-32 sm:pt-36 pb-16">
     <div class="transactions-shell">
         <header class="transactions-heading">
             <div>
@@ -85,6 +85,6 @@ $e = static fn (?string $value): string => Response::e($value);
 
         <p class="admin-editorial-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Administrator accounts are intentionally excluded from this screen. Promoting another account to administrator must be done manually by an authorized database administrator in Supabase SQL Editor.</p>
     </div>
-</main>
+</section>
 
 <?php require dirname(__DIR__) . '/layouts/footer.php'; ?>
