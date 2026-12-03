@@ -7,6 +7,84 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Replace existing flash banners with SweetAlert2 modal notifications.
+    const flashNode = document.querySelector('.fixed.top-24[role="status"]');
+    if (flashNode && typeof Swal !== 'undefined') {
+        const closeButton = flashNode.querySelector('button');
+        if (closeButton) closeButton.remove();
+        const message = (flashNode.textContent || '').trim();
+        const isError = flashNode.querySelector('.bg-red-50, .text-red-800') !== null;
+        flashNode.remove();
+        if (message) Swal.fire({
+            icon: isError ? 'error' : 'success',
+            title: isError ? 'Action not completed' : 'Done',
+            text: message,
+            confirmButtonColor: '#245b86',
+        });
+    }
+
+    // Upgrade existing inline confirmations and important admin form updates.
+    document.querySelectorAll('form[onsubmit*="confirm("]').forEach((form) => {
+        form.removeAttribute('onsubmit');
+        form.dataset.swalConfirm = 'true';
+        form.dataset.swalTitle = 'Confirm this action?';
+        form.dataset.swalText = 'Please review before continuing.';
+        form.dataset.swalConfirmText = 'Continue';
+        form.dataset.swalIcon = 'warning';
+    });
+    document.querySelectorAll('form.admin-status-form').forEach((form) => {
+        form.dataset.swalConfirm = 'true';
+        form.dataset.swalTitle = 'Save transaction status?';
+        form.dataset.swalText = 'The customer will receive an email notification when the status is updated.';
+        form.dataset.swalConfirmText = 'Save status';
+        form.dataset.swalIcon = 'question';
+    });
+    document.querySelectorAll('form.admin-user-controls').forEach((form) => {
+        form.dataset.swalConfirm = 'true';
+        form.dataset.swalTitle = 'Save account access?';
+        form.dataset.swalText = 'This updates the selected user role and active status.';
+        form.dataset.swalConfirmText = 'Save access';
+        form.dataset.swalIcon = 'question';
+    });
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target instanceof HTMLFormElement ? event.target : null;
+        if (!form || !form.matches('form[data-swal-confirm]')) return;
+        if (form.dataset.swalConfirmed === 'true') {
+            delete form.dataset.swalConfirmed;
+            return;
+        }
+
+        event.preventDefault();
+        const submitter = event.submitter instanceof HTMLElement ? event.submitter : null;
+        const config = {
+            icon: form.dataset.swalIcon || 'warning',
+            title: form.dataset.swalTitle || 'Are you sure?',
+            text: form.dataset.swalText || 'Please confirm this action.',
+            showCancelButton: true,
+            confirmButtonText: form.dataset.swalConfirmText || 'Confirm',
+            cancelButtonText: 'Keep record',
+            confirmButtonColor: '#a33e3e',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            focusCancel: true,
+        };
+
+        if (typeof Swal === 'undefined') {
+            if (window.confirm(config.text)) {
+                form.dataset.swalConfirmed = 'true';
+                form.requestSubmit(submitter || undefined);
+            }
+            return;
+        }
+
+        const result = await Swal.fire(config);
+        if (result.isConfirmed) {
+            form.dataset.swalConfirmed = 'true';
+            form.requestSubmit(submitter || undefined);
+        }
+    });
+
     // 1. Mobile Navigation Toggle
     const mobileBtn = document.getElementById('mobile-menu-button');
     const mobileMenu = document.getElementById('mobile-menu');
