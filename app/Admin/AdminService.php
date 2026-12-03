@@ -162,7 +162,7 @@ final class AdminService
 
         try {
             $lock = $pdo->prepare(
-                'SELECT id, user_id, status FROM transactions WHERE id = :id FOR UPDATE'
+                'SELECT id, user_id, status FROM transactions WHERE id = :id AND deleted_at IS NULL FOR UPDATE'
             );
             $lock->execute([':id' => $transactionId]);
             $transaction = $lock->fetch(PDO::FETCH_ASSOC);
