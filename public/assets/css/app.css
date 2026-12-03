@@ -1526,3 +1526,38 @@ h1,h2,h3,h4,h5,h6{font-family:"Manrope","Source Sans 3",system-ui,sans-serif;let
         padding-top: 10.5rem;
     }
 }
+
+
+/* Customer/admin delete actions and SweetAlert2 typography. */
+.transactions-delete-link {
+    display: inline-flex;
+    min-height: 2.1rem;
+    align-items: center;
+    gap: .4rem;
+    border: 0;
+    background: transparent;
+    color: #a33e3e;
+    font-size: .84rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+.transactions-delete-link:hover { color: #7f1d1d; text-decoration: underline; text-underline-offset: 3px; }
+.transactions-action-note { color: #8a969e; font-size: .78rem; }
+.admin-delete-form { display: flex; justify-content: flex-end; margin-top: .65rem; }
+.admin-delete-button {
+    display: inline-flex;
+    min-height: 2.3rem;
+    align-items: center;
+    gap: .45rem;
+    padding: .4rem .2rem;
+    border: 0;
+    background: transparent;
+    color: #a33e3e;
+    font-size: .84rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+.admin-delete-button:hover { color: #7f1d1d; text-decoration: underline; text-underline-offset: 3px; }
+.swal2-popup { font-family: "Source Sans 3", system-ui, sans-serif !important; }
+.swal2-title { font-family: "Manrope", sans-serif !important; color: #17364d !important; }
+@media (max-width: 760px) { .admin-delete-form { justify-content: flex-start; } }
