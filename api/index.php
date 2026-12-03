@@ -279,6 +279,23 @@ if (str_starts_with($path, '/admin')) {
         Response::redirect('/admin/transactions');
     }
 
+    if (preg_match('#^/admin/transactions/([0-9]+)/delete$#', $path, $matches) && $method === 'POST') {
+        $input = $readRequestData();
+        if (!SessionManager::verifyCsrf($input['csrf_token'] ?? null)) {
+            Response::setFlash('error', 'Your security token expired. Please refresh and try again.');
+            Response::redirect('/admin/transactions');
+        }
+
+        $deleted = AdminService::deleteTransaction($adminId, (int) $matches[1]);
+        Response::setFlash(
+            $deleted ? 'success' : 'error',
+            $deleted
+                ? 'Transaction removed from the active queue. Its audit record has been retained.'
+                : 'The transaction could not be removed. It may already be deleted or unavailable.'
+        );
+        Response::redirect('/admin/transactions');
+    }
+
     if ($path === '/admin/users' && $method === 'GET') {
         $search = substr(trim((string) ($_GET['q'] ?? '')), 0, 150);
         $requestedRole = trim((string) ($_GET['role'] ?? ''));
@@ -475,6 +492,23 @@ if (preg_match('#^/my-transactions/([A-Za-z0-9-]+)$#', $path, $matches) && $meth
         'transaction' => $tx,
         'serviceMeta' => $serviceMeta,
     ]);
+}
+
+if (preg_match('#^/my-transactions/([A-Za-z0-9-]+)/delete$#', $path, $matches) && $method === 'POST') {
+    $input = $readRequestData();
+    if (!SessionManager::verifyCsrf($input['csrf_token'] ?? null)) {
+        Response::setFlash('error', 'Invalid security token. Please refresh and try again.');
+        Response::redirect('/my-transactions');
+    }
+
+    $deleted = TransactionService::deleteOwnedByReference((int) $user['id'], $matches[1]);
+    Response::setFlash(
+        $deleted ? 'success' : 'error',
+        $deleted
+            ? 'Your unreviewed request was removed from your active transaction list.'
+            : 'Only your own unreviewed submitted requests can be removed. Requests already under review or processed must remain visible.'
+    );
+    Response::redirect('/my-transactions');
 }
 
 if (preg_match('#^/my-transactions/([A-Za-z0-9-]+)/cancel$#', $path, $matches) && $method === 'POST') {
