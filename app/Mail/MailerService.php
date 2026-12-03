@@ -25,7 +25,7 @@ final class MailerService
         array $transaction,
         array $displayFields
     ): array {
-        $recipientEmail = (string) ($transaction['applicant_email'] ?? '');
+        $recipientEmail = trim((string) ($transaction['applicant_email'] ?? ''));
         $recipientName = (string) ($transaction['applicant_name'] ?? 'Applicant');
         $refNumber = (string) ($transaction['reference_number'] ?? '');
         $txName = (string) ($transaction['transaction_name'] ?? 'MEEDO Service');
@@ -39,6 +39,13 @@ final class MailerService
         $fromAddress = Env::get('MAIL_FROM_ADDRESS') ?? $smtpUser ?? 'no-reply@mymeedo.local';
         $fromName = Env::get('MAIL_FROM_NAME', 'MyMEEDO San Jose');
         $appUrl = Env::get('APP_URL', 'https://mymeedo.vercel.app');
+
+        if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+            $msg = 'The authenticated account email address is missing or invalid; the confirmation email could not be sent.';
+            self::recordEmailLog($transactionId, $userId, $recipientEmail, $subject, 'failed', $msg);
+            self::updateTransactionEmailStatus($transactionId, 'failed', null);
+            return ['status' => 'failed', 'message' => $msg];
+        }
 
         if (!$smtpHost || !$smtpUser || !$smtpPass) {
             $msg = 'SMTP credentials are not configured; transaction was saved, but confirmation email was skipped.';

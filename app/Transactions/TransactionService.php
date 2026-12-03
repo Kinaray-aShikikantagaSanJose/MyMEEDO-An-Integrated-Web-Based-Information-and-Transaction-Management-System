@@ -58,7 +58,14 @@ final class TransactionService
         $userId = (int) $user['id'];
         $txCode = (string) $catalogItem['code'];
         $txName = (string) $catalogItem['name'];
-        $applicantEmail = (string) $user['email'];
+        // Confirmation receipts always go to the authenticated account email, not a form-supplied address.
+        $applicantEmail = trim((string) ($user['email'] ?? ''));
+        if (!filter_var($applicantEmail, FILTER_VALIDATE_EMAIL)) {
+            return [
+                'ok' => false,
+                'errors' => ['email' => 'Your account email address is invalid. Please update your account email before submitting a transaction.'],
+            ];
+        }
         $applicantName = (string) $data['applicant_name'];
         $applicantContact = (string) $data['applicant_contact'];
 

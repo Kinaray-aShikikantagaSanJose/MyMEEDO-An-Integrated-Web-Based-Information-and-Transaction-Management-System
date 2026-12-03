@@ -189,7 +189,7 @@ if ($path === '/logout' && $method === 'POST') {
         Response::redirect('/home');
     }
     AuthService::logout();
-    Response::setFlash('success', 'You have been signed out securely.');
+    // Do not create a success flash here: the login page should open cleanly after sign-out.
     Response::redirect('/login');
 }
 

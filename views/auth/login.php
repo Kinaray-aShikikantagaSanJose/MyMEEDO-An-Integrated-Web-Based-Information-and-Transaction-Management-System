@@ -76,7 +76,7 @@ $e = static fn (?string $val): string => Response::e($val);
                     <p class="text-gray-600 text-sm mt-2">Sign in with your MyMEEDO account to access services and track your transactions.</p>
                 </div>
 
-                <?php if (!empty($flash)): ?>
+                <?php if (!empty($flash) && ($flash['type'] ?? '') === 'error'): ?>
                     <div class="mb-5 p-4 rounded-2xl text-sm font-medium border <?= $flash['type'] === 'error' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700' ?>">
                         <?= $e($flash['message']) ?>
                     </div>

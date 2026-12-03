@@ -1388,3 +1388,22 @@ h1,h2,h3,h4,h5,h6{font-family:"Manrope","Source Sans 3",system-ui,sans-serif;let
     .transactions-primary-action,
     .admin-nav a::after { transition: none !important; }
 }
+
+
+/* Administrator header intentionally reuses the citizen portal navigation system. */
+.admin-site-nav .site-nav-layout { min-height: 4.5rem; }
+.admin-site-nav .site-nav-links { gap: clamp(.45rem, 1vw, 1rem); }
+.admin-site-nav .site-nav-link { font-size: .9rem; font-weight: 650; }
+.admin-site-nav .site-brand { text-decoration: none; }
+.admin-site-nav .site-account-controls form { flex: 0 0 auto; }
+.admin-site-nav .site-account-controls button { white-space: nowrap; }
+.admin-body .admin-main { padding-top: 6.5rem; }
+@media (max-width: 1120px) {
+    .admin-site-nav .site-nav-actions { align-items: flex-end; }
+    .admin-site-nav .site-nav-links { justify-content: flex-end; }
+}
+@media (max-width: 640px) {
+    .admin-site-nav .site-nav-actions { align-items: flex-end; }
+    .admin-site-nav .site-account-controls { width: auto; }
+    .admin-body .admin-main { padding-top: 9rem; }
+}
